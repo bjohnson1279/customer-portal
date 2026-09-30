@@ -1,15 +1,36 @@
+import { useEffect } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Layout from './components/layout/Layout';
 import Dashboard from './features/account/Dashboard';
 import BookingForm from './features/booking/BookingForm';
 
+import ContactManagement from './features/account/ContactManagement';
+import { SignAgreement } from './features/agreements/SignAgreement';
+
 function App() {
+  useEffect(() => {
+    const evtSource = new EventSource('http://localhost:8000/api/events');
+    evtSource.addEventListener('tech_updated', (e) => {
+      try {
+        const data = JSON.parse(e.data);
+        if (data.status === 'en_route') {
+          alert('Your technician is en route!');
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    });
+    return () => evtSource.close();
+  }, []);
+
   return (
     <BrowserRouter>
       <Layout>
         <Routes>
           <Route path="/" element={<Dashboard />} />
           <Route path="/book" element={<BookingForm />} />
+          <Route path="/settings" element={<ContactManagement />} />
+          <Route path="/agreements/:id/sign" element={<SignAgreement />} />
         </Routes>
       </Layout>
     </BrowserRouter>

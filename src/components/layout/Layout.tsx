@@ -1,6 +1,7 @@
 import { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Home, CalendarPlus, FileText, User } from 'lucide-react';
+import CustomerChatWidget from '../../features/chat/CustomerChatWidget';
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (
@@ -33,6 +34,8 @@ export default function Layout({ children }: { children: ReactNode }) {
           <span className="text-xs mt-1">Invoices</span>
         </Link>
       </nav>
+
+      <CustomerChatWidget />
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import axios from 'axios';
 import { Link } from 'react-router-dom';
-import { Calendar, FileText, CheckCircle } from 'lucide-react';
+import { Calendar, CheckCircle } from 'lucide-react';
 
 const API_BASE = 'http://localhost:8002/api/v1';
 const MOCK_CUSTOMER_ID = '33333333-3333-3333-3333-333333333331';
