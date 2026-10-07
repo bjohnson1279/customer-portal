@@ -5,6 +5,7 @@ import Dashboard from './features/account/Dashboard';
 import BookingForm from './features/booking/BookingForm';
 
 import ContactManagement from './features/account/ContactManagement';
+import ServiceCalendar from './features/account/ServiceCalendar';
 import { SignAgreement } from './features/agreements/SignAgreement';
 
 function App() {
@@ -29,6 +30,7 @@ function App() {
         <Routes>
           <Route path="/" element={<Dashboard />} />
           <Route path="/book" element={<BookingForm />} />
+          <Route path="/calendar" element={<ServiceCalendar />} />
           <Route path="/settings" element={<ContactManagement />} />
           <Route path="/agreements/:id/sign" element={<SignAgreement />} />
         </Routes>
