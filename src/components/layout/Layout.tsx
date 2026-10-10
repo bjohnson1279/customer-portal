@@ -11,6 +11,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       <header className="bg-white shadow-sm border-b">
         <div className="max-w-5xl mx-auto px-4 py-4 flex justify-between items-center">
           <h1 className="text-xl font-bold text-blue-600">Service Portal</h1>
+          <Link to="/callbacks" className="text-blue-700 underline">Service requests</Link>
           <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-700">
             <User size={18} />
           </div>

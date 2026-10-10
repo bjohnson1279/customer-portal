@@ -25,6 +25,7 @@ export default function Dashboard() {
         <p className="text-blue-100 text-sm mt-1">You have {upcomingJobs.length} upcoming appointments.</p>
         
         <div className="mt-6 flex gap-3">
+          <Link to="/callbacks" className="bg-white text-blue-700 px-4 py-2 rounded-lg">Report a service problem</Link>
           <Link to="/book" className="bg-white text-blue-700 px-4 py-2 rounded-lg font-medium shadow hover:bg-gray-50 text-sm inline-flex items-center gap-2">
             <Calendar size={16} /> Book Service
           </Link>
