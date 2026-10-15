@@ -11,7 +11,7 @@ import CallbackWorkspace from './features/callbacks/CallbackWorkspace';
 
 function App() {
   useEffect(() => {
-    const evtSource = new EventSource('http://localhost:8000/api/events');
+    const evtSource = new EventSource('/api/events');
     evtSource.addEventListener('tech_updated', (e) => {
       try {
         const data = JSON.parse(e.data);

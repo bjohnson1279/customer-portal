@@ -14,7 +14,7 @@ export default function BookingWizard() {
   const customerId = 'cust-123';
   const propertyId = 'prop-123';
   
-  const API_BASE = 'http://localhost:8002/api/v1';
+  const API_BASE = '/api/v1';
 
   // Get tomorrow's date formatted as YYYY-MM-DD
   useEffect(() => {

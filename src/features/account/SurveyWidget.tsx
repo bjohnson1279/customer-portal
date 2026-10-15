@@ -15,7 +15,7 @@ export default function SurveyWidget({ surveyId }: SurveyWidgetProps) {
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
-  const API_BASE = 'http://localhost:8002/api/v1';
+  const API_BASE = '/api/v1';
 
   useEffect(() => {
     const fetchSurvey = async () => {

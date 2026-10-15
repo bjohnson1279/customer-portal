@@ -7,7 +7,7 @@ import interactionPlugin from '@fullcalendar/interaction';
 import { Calendar as CalendarIcon, Clock, MapPin } from 'lucide-react';
 import { useState } from 'react';
 
-const API_BASE = 'http://localhost:8002/api/v1';
+const API_BASE = '/api/v1';
 const MOCK_CUSTOMER_ID = '33333333-3333-3333-3333-333333333331';
 
 export default function ServiceCalendar() {

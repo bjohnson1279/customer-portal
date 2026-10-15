@@ -11,7 +11,7 @@ export default function NotificationSettings() {
   // In a real app, you'd get the customerId from the auth context
   // Using a mock ID here to represent the logged-in customer
   const customerId = 'cust-123';
-  const API_BASE = 'http://localhost:8002/api/v1';
+  const API_BASE = '/api/v1';
 
   useEffect(() => {
     const fetchPrefs = async () => {

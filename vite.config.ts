@@ -29,6 +29,13 @@ export default defineConfig({
     })
   ],
   server: {
+    watch: { usePolling: true, interval: 1000 },
+    allowedHosts: ['customer-portal'],
+    proxy: {
+      '/api': { target: process.env.VITE_API_PROXY_TARGET || 'http://localhost:3182', changeOrigin: true },
+      '/uploads': { target: process.env.VITE_API_PROXY_TARGET || 'http://localhost:3182', changeOrigin: true },
+    },
+
     port: 3001,
     host: true,
   }

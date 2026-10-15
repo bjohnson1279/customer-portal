@@ -3,7 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
 import { MessageSquare, X, Send, Bot, Clock, CheckCircle } from 'lucide-react';
 
-const API_BASE = 'http://localhost:8002/api/v1';
+const API_BASE = '/api/v1';
 const MOCK_CUSTOMER_ID = '33333333-3333-3333-3333-333333333331';
 
 interface ChatMessage {
