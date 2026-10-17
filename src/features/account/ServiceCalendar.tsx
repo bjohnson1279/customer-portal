@@ -1,27 +1,24 @@
-import { useQuery } from '@tanstack/react-query';
-import axios from 'axios';
+import {fetchCalendarPages} from './calendarPages';
 import FullCalendar from '@fullcalendar/react';
 import dayGridPlugin from '@fullcalendar/daygrid';
-import timeGridPlugin from '@fullcalendar/timegrid';
-import interactionPlugin from '@fullcalendar/interaction';
 import { Calendar as CalendarIcon, Clock, MapPin } from 'lucide-react';
-import { useState } from 'react';
+import { useState,useCallback,useRef,useEffect } from 'react';
 
-const API_BASE = '/api/v1';
 const MOCK_CUSTOMER_ID = '33333333-3333-3333-3333-333333333331';
 
 export default function ServiceCalendar() {
   const [selectedEvent, setSelectedEvent] = useState<any>(null);
 
-  const { data: events, isLoading, error } = useQuery({
-    queryKey: ['customerCalendar', MOCK_CUSTOMER_ID],
-    queryFn: async () => {
-      const response = await axios.get(`${API_BASE}/jobs/calendar`, {
-        params: { customer_id: MOCK_CUSTOMER_ID }
-      });
-      return response.data;
-    }
-  });
+  const [isLoading,setLoading]=useState(false);
+  const [error,setError]=useState<string|null>(null);
+  const active=useRef<AbortController>();
+  useEffect(()=>()=>active.current?.abort(),[]);
+  const load=useCallback((range:{startStr:string;endStr:string},success:(events:any[])=>void,failure:(error:Error)=>void)=>{
+    active.current?.abort();const controller=new AbortController();active.current=controller;setLoading(true);setError(null);
+    void fetchCalendarPages(range,{customer_id:MOCK_CUSTOMER_ID},controller.signal).then(events=>{if(!controller.signal.aborted)success(events);}).catch(error=>{
+      if(!controller.signal.aborted){setError(error instanceof Error?error.message:'Failed to load calendar. Please try again.');failure(error);}
+    }).finally(()=>{if(active.current===controller)setLoading(false);});
+  },[]);
 
   const handleEventClick = (info: any) => {
     setSelectedEvent({
@@ -42,21 +39,18 @@ export default function ServiceCalendar() {
           <h2 className="text-xl font-bold text-gray-800">My Service Calendar</h2>
         </div>
 
-        {isLoading ? (
-          <div className="text-center py-12 text-gray-500">Loading your schedule...</div>
-        ) : error ? (
-          <div className="text-center py-12 text-red-500">Failed to load calendar. Please try again.</div>
-        ) : (
+        {isLoading && <p role="status">Loading your schedule...</p>}
+        {error && <p role="alert">{error}</p>}
           <div className="calendar-container">
             <FullCalendar
-              plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
+              plugins={[dayGridPlugin]}
               initialView="dayGridMonth"
               headerToolbar={{
                 left: 'prev,next today',
                 center: 'title',
-                right: 'dayGridMonth,timeGridWeek,timeGridDay'
+                right: 'dayGridMonth,dayGridWeek,dayGridDay'
               }}
-              events={events}
+              events={load}
               eventClick={handleEventClick}
               height="auto"
               eventTimeFormat={{
@@ -66,7 +60,6 @@ export default function ServiceCalendar() {
               }}
             />
           </div>
-        )}
       </div>
 
       {selectedEvent && (
