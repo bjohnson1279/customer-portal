@@ -1,10 +1,10 @@
 import { useState } from 'react';
 
 export default function ContactManagement() {
-  const [phones, setPhones] = useState([
+  const [phones] = useState([
     { id: '1', number: '+15550199', type: 'MOBILE', isPrimary: true, receivesSms: true }
   ]);
-  const [emails, setEmails] = useState([
+  const [emails] = useState([
     { id: '1', address: 'customer@example.com', isPrimary: true }
   ]);
 

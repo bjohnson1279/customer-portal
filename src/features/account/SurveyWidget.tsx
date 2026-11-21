@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Star, Send, CheckCircle } from 'lucide-react';
 
@@ -7,7 +7,7 @@ interface SurveyWidgetProps {
 }
 
 export default function SurveyWidget({ surveyId }: SurveyWidgetProps) {
-  const [survey, setSurvey] = useState<any>(null);
+  const [, setSurvey] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [score, setScore] = useState<number | null>(null);
   const [hoveredScore, setHoveredScore] = useState<number | null>(null);

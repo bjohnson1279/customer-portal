@@ -9,12 +9,20 @@ export default function Layout({ children }: { children: ReactNode }) {
   return (
     <div className="flex flex-col min-h-screen bg-gray-50">
       <header className="bg-white shadow-sm border-b">
-        <div className="max-w-5xl mx-auto px-4 py-4 flex justify-between items-center">
-          <h1 className="text-xl font-bold text-blue-600">Service Portal</h1>
-          <Link to="/callbacks" className="text-blue-700 underline">Service requests</Link>
-          <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-700">
-            <User size={18} />
+        <div className="max-w-5xl mx-auto px-4 py-4 flex justify-between items-center gap-4">
+          <Link to="/" className="text-xl font-bold text-blue-600">Service Portal</Link>
+          <div className="hidden sm:flex items-center gap-5 text-sm font-medium">
+            <Link to="/calendar" className={location.pathname === '/calendar' ? 'text-blue-700 underline' : 'text-gray-600 hover:text-blue-700'}>Calendar</Link>
+            <Link to="/book" className={location.pathname === '/book' ? 'text-blue-700 underline' : 'text-gray-600 hover:text-blue-700'}>Book</Link>
+            <Link to="/callbacks" className={location.pathname === '/callbacks' ? 'text-blue-700 underline' : 'text-gray-600 hover:text-blue-700'}>Service requests</Link>
+            <Link to="/invoices" className={location.pathname === '/invoices' ? 'text-blue-700 underline' : 'text-gray-600 hover:text-blue-700'}>Billing</Link>
+            <Link to="/notifications" className={location.pathname === '/notifications' ? 'text-blue-700 underline' : 'text-gray-600 hover:text-blue-700'}>Notifications</Link>
+            <Link to="/settings" className={location.pathname === '/settings' ? 'text-blue-700 underline' : 'text-gray-600 hover:text-blue-700'}>Settings</Link>
           </div>
+          <Link to="/callbacks" className="sm:hidden text-blue-700 underline text-sm">Service requests</Link>
+          <Link to="/settings" aria-label="Account settings" className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-700">
+            <User size={18} />
+          </Link>
         </div>
       </header>
 
