@@ -11,6 +11,7 @@ import ServiceCalendar from './features/account/ServiceCalendar';
 import { SignAgreement } from './features/agreements/SignAgreement';
 import CallbackWorkspace from './features/callbacks/CallbackWorkspace';
 import { PaymentMethod } from './features/billing/PaymentMethod';
+import CustomerReportsAndProposals from './features/reports/CustomerReportsAndProposals';
 
 function SurveyRoute() {
   const { id = '' } = useParams();
@@ -54,6 +55,7 @@ function App() {
           <Route path="/" element={<Dashboard />} />
           <Route path="/book" element={<BookingForm />} />
           <Route path="/callbacks" element={<CallbackWorkspace mode="customer" />} />
+          <Route path="/reports" element={<CustomerReportsAndProposals />} />
           <Route path="/calendar" element={<ServiceCalendar />} />
           <Route path="/invoices" element={<InvoicesAndBillingPage />} />
           <Route path="/settings" element={<ContactManagement />} />

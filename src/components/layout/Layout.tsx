@@ -15,6 +15,7 @@ export default function Layout({ children }: { children: ReactNode }) {
             <Link to="/calendar" className={location.pathname === '/calendar' ? 'text-blue-700 underline' : 'text-gray-600 hover:text-blue-700'}>Calendar</Link>
             <Link to="/book" className={location.pathname === '/book' ? 'text-blue-700 underline' : 'text-gray-600 hover:text-blue-700'}>Book</Link>
             <Link to="/callbacks" className={location.pathname === '/callbacks' ? 'text-blue-700 underline' : 'text-gray-600 hover:text-blue-700'}>Service requests</Link>
+            <Link to="/reports" className={location.pathname === '/reports' ? 'text-blue-700 underline' : 'text-gray-600 hover:text-blue-700'}>Reports</Link>
             <Link to="/invoices" className={location.pathname === '/invoices' ? 'text-blue-700 underline' : 'text-gray-600 hover:text-blue-700'}>Billing</Link>
             <Link to="/notifications" className={location.pathname === '/notifications' ? 'text-blue-700 underline' : 'text-gray-600 hover:text-blue-700'}>Notifications</Link>
             <Link to="/settings" className={location.pathname === '/settings' ? 'text-blue-700 underline' : 'text-gray-600 hover:text-blue-700'}>Settings</Link>
