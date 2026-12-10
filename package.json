@@ -20,7 +20,7 @@
     "lucide-react": "^0.363.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
-    "react-router-dom": "^6.22.3",
+    "react-router-dom": "^7.18.7",
     "react-signature-canvas": "^1.1.0-alpha.2"
   },
   "devDependencies": {
@@ -29,15 +29,24 @@
     "@types/react": "^18.2.66",
     "@types/react-dom": "^18.2.22",
     "@types/react-signature-canvas": "^1.0.7",
-    "@vitejs/plugin-react": "^4.2.1",
-    "@vitest/coverage-v8": "^1.6.1",
+    "@vitejs/plugin-react": "^6.1.1",
+    "@vitest/coverage-v8": "^5.1.2",
     "autoprefixer": "^10.4.19",
     "jsdom": "^25.0.1",
     "postcss": "^8.4.38",
     "tailwindcss": "^3.4.3",
     "typescript": "^5.2.2",
-    "vite": "^5.2.0",
-    "vite-plugin-pwa": "^0.19.0",
-    "vitest": "^1.6.1"
+    "vite": "^8.4.1",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "cross-spawn": "^7.1.1",
+    "workbox-build": {
+      "glob": {
+        ".": "^14.0.6",
+        "minimatch": "^11.0.10"
+      }
+    }
   }
 }
