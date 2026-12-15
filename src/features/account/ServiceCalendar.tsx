@@ -1,21 +1,33 @@
-import {fetchCalendarPages} from './calendarPages';
+import {fetchCalendarPages,fetchProjectedVisits,nextVisit,countdown,NextVisit} from './calendarPages';
 import FullCalendar from '@fullcalendar/react';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import { Calendar as CalendarIcon, Clock, MapPin } from 'lucide-react';
 import { useState,useCallback,useRef,useEffect } from 'react';
 
-const MOCK_CUSTOMER_ID = '33333333-3333-3333-3333-333333333331';
+// The API scopes every request to the signed-in customer's own visits.
+const LOOKAHEAD_DAYS = 62;
 
 export default function ServiceCalendar() {
   const [selectedEvent, setSelectedEvent] = useState<any>(null);
 
   const [isLoading,setLoading]=useState(false);
   const [error,setError]=useState<string|null>(null);
+  const [upcoming,setUpcoming]=useState<NextVisit|null>(null);
   const active=useRef<AbortController>();
   useEffect(()=>()=>active.current?.abort(),[]);
+  // "My Service Schedule" countdown: the next booked or projected visit in the next 62 days.
+  useEffect(()=>{
+    const controller=new AbortController();const now=new Date();
+    const range={startStr:now.toISOString(),endStr:new Date(now.getTime()+LOOKAHEAD_DAYS*864e5).toISOString()};
+    void Promise.all([fetchCalendarPages(range,{},controller.signal),fetchProjectedVisits(range,controller.signal).catch(()=>[])])
+      .then(([booked,planned])=>{if(!controller.signal.aborted)setUpcoming(nextVisit([...booked,...planned]));})
+      .catch(()=>{/* the calendar below reports load errors */});
+    return ()=>controller.abort();
+  },[]);
   const load=useCallback((range:{startStr:string;endStr:string},success:(events:any[])=>void,failure:(error:Error)=>void)=>{
     active.current?.abort();const controller=new AbortController();active.current=controller;setLoading(true);setError(null);
-    void fetchCalendarPages(range,{customer_id:MOCK_CUSTOMER_ID},controller.signal).then(events=>{if(!controller.signal.aborted)success(events);}).catch(error=>{
+    const projected=fetchProjectedVisits(range,controller.signal).catch(()=>[]);
+    void Promise.all([fetchCalendarPages(range,{},controller.signal),projected]).then(([booked,planned])=>{if(!controller.signal.aborted)success([...booked,...planned]);}).catch(error=>{
       if(!controller.signal.aborted){setError(error instanceof Error?error.message:'Failed to load calendar. Please try again.');failure(error);}
     }).finally(()=>{if(active.current===controller)setLoading(false);});
   },[]);
@@ -25,6 +37,7 @@ export default function ServiceCalendar() {
       title: info.event.title,
       start: info.event.start,
       end: info.event.end,
+      allDay: info.event.allDay,
       extendedProps: info.event.extendedProps
     });
   };
@@ -38,6 +51,16 @@ export default function ServiceCalendar() {
           </div>
           <h2 className="text-xl font-bold text-gray-800">My Service Calendar</h2>
         </div>
+
+        {upcoming && (
+          <div className="mb-6 p-4 rounded-lg bg-blue-50 text-blue-900" data-testid="next-visit">
+            {upcoming.projected ? (
+              <p>Your next service is due {countdown(upcoming.start)}, around {upcoming.start.toLocaleDateString([], { dateStyle: 'medium' })}. We will confirm the time before your visit.</p>
+            ) : (
+              <p>Your next service visit is {countdown(upcoming.start)}: {upcoming.start.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}.</p>
+            )}
+          </div>
+        )}
 
         {isLoading && <p role="status">Loading your schedule...</p>}
         {error && <p role="alert">{error}</p>}
@@ -71,8 +94,10 @@ export default function ServiceCalendar() {
               <div className="flex items-center gap-2 text-gray-600">
                 <Clock size={18} className="text-blue-500" />
                 <span>
-                  {new Date(selectedEvent.start).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}
-                  {selectedEvent.end && ` - ${new Date(selectedEvent.end).toLocaleTimeString([], { timeStyle: 'short' })}`}
+                  {selectedEvent.allDay
+                    ? new Date(selectedEvent.start).toLocaleDateString([], { dateStyle: 'medium' })
+                    : new Date(selectedEvent.start).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}
+                  {!selectedEvent.allDay && selectedEvent.end && ` - ${new Date(selectedEvent.end).toLocaleTimeString([], { timeStyle: 'short' })}`}
                 </span>
               </div>
               <div className="flex items-center gap-2 text-gray-600">
@@ -86,8 +111,9 @@ export default function ServiceCalendar() {
                   ${selectedEvent.extendedProps.status === 'completed' ? 'bg-green-100 text-green-800' : 
                     selectedEvent.extendedProps.status === 'in_progress' ? 'bg-amber-100 text-amber-800' : 
                     selectedEvent.extendedProps.status === 'cancelled' ? 'bg-red-100 text-red-800' :
+                    selectedEvent.extendedProps.status === 'projected' ? 'bg-slate-100 text-slate-700' :
                     'bg-blue-100 text-blue-800'}`}>
-                  {selectedEvent.extendedProps.status?.replace('_', ' ')}
+                  {selectedEvent.extendedProps.status === 'projected' ? 'not booked yet' : selectedEvent.extendedProps.status?.replace('_', ' ')}
                 </span>
               </div>
 
