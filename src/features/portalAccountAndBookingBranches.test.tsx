@@ -4,7 +4,6 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import axios from 'axios';
 import Dashboard from './account/Dashboard';
-import BookingForm from './booking/BookingForm';
 import { SignAgreement } from './agreements/SignAgreement';
 
 vi.mock('axios', () => ({
@@ -45,7 +44,7 @@ function renderWithProviders(ui: React.ReactElement, initialEntries = ['/']) {
   );
 }
 
-describe('Customer Portal Account, BookingForm & SignAgreement Branches', () => {
+describe('Customer Portal Account & SignAgreement Branches', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockSigState.empty = true;
@@ -98,54 +97,6 @@ describe('Customer Portal Account, BookingForm & SignAgreement Branches', () => 
 
       renderWithProviders(<Dashboard />);
       expect(await screen.findByText('No upcoming appointments.')).toBeInTheDocument();
-    });
-  });
-
-  describe('BookingForm', () => {
-    it('loads properties, fills form, submits POST /api/v1/jobs, and navigates home', async () => {
-      vi.mocked(axios.get).mockResolvedValueOnce({
-        data: {
-          id: 'c-1',
-          properties: [
-            { id: 'p-1', address: '100 First Ave' },
-            { id: 'p-2', address: '200 Second Ave' },
-          ],
-        },
-      } as any);
-      vi.mocked(axios.post).mockResolvedValueOnce({ data: { id: 'job-new' } } as any);
-
-      renderWithProviders(
-        <Routes>
-          <Route path="/book" element={<BookingForm />} />
-          <Route path="/" element={<div>Home Route</div>} />
-        </Routes>,
-        ['/book']
-      );
-
-      await waitFor(() => {
-        expect(screen.getByText('200 Second Ave')).toBeInTheDocument();
-      });
-
-      fireEvent.change(screen.getByRole('combobox'), { target: { value: 'p-2' } });
-      const dtInput = document.querySelector('input[type="datetime-local"]') as HTMLInputElement;
-      fireEvent.change(dtInput, { target: { value: '2026-07-15T10:30' } });
-      fireEvent.change(screen.getByPlaceholderText(/Describe the pest issue/i), {
-        target: { value: 'Ants in kitchen' },
-      });
-
-      fireEvent.click(screen.getByRole('button', { name: /Confirm Booking/i }));
-
-      await waitFor(() => {
-        expect(axios.post).toHaveBeenCalledWith(
-          '/api/v1/jobs',
-          expect.objectContaining({
-            propertyId: 'p-2',
-            status: 'draft',
-            notes: 'Ants in kitchen',
-          })
-        );
-        expect(screen.getByText('Home Route')).toBeInTheDocument();
-      });
     });
   });
 

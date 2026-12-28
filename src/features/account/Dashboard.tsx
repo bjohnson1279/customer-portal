@@ -8,7 +8,9 @@ export default function Dashboard() {
   if (isLoading) return <div className="p-8 text-center text-gray-500">Loading your account...</div>;
   if (!customer) return <div className="p-8 text-center text-red-500">Customer not found.</div>;
 
-  const upcomingJobs = customer.jobs.filter((j: any) => j.status === 'scheduled' || j.status === 'in_progress');
+  // A draft with a future time is a visit the customer asked for and the office has not confirmed.
+  const isRequest = (j: any) => j.status === 'draft' && Boolean(j.scheduledStart) && new Date(j.scheduledStart) > new Date();
+  const upcomingJobs = customer.jobs.filter((j: any) => j.status === 'scheduled' || j.status === 'in_progress' || isRequest(j));
   const pastJobs = customer.jobs
     .filter((j: any) => j.status === 'completed' || j.status === 'invoiced')
     .sort((a: any, b: any) => String(b.scheduledStart || '').localeCompare(String(a.scheduledStart || '')));
@@ -52,7 +54,7 @@ export default function Dashboard() {
               <div key={job.id} className="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
                 <div className="flex justify-between items-start mb-2">
                   <span className="font-medium text-gray-800">Pest Control Visit</span>
-                  <span className="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full uppercase">{job.status.replace('_', ' ')}</span>
+                  <span className="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full uppercase">{isRequest(job) ? 'Awaiting confirmation' : job.status.replace('_', ' ')}</span>
                 </div>
                 <p className="text-gray-500 text-sm">
                   {job.scheduledStart ? new Date(job.scheduledStart).toLocaleString() : 'Date TBD'}

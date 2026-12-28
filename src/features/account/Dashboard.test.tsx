@@ -48,6 +48,22 @@ describe('Customer Portal Dashboard', () => {
     });
   });
 
+  it('lists a requested visit as awaiting confirmation, but not old or undated drafts', async () => {
+    (axios.get as any).mockResolvedValueOnce({
+      data: {
+        id: 'c-1', name: 'Cara', contracts: [], properties: [{ id: 'p1', address: '9 Birch Rd' }],
+        jobs: [
+          { id: 'j1', status: 'draft', scheduledStart: new Date(Date.now() + 5 * 86400000).toISOString(), propertyId: 'p1' },
+          { id: 'j2', status: 'draft', scheduledStart: '2020-01-01T10:00:00Z', propertyId: 'p1' },
+          { id: 'j3', status: 'draft', scheduledStart: null, propertyId: 'p1' },
+        ],
+      },
+    });
+    render(<QueryClientProvider client={queryClient}><MemoryRouter><Dashboard /></MemoryRouter></QueryClientProvider>);
+    expect(await screen.findByText('Awaiting confirmation')).toBeInTheDocument();
+    expect(screen.getByText(/1 upcoming appointments/i)).toBeInTheDocument();
+  });
+
   it('shows empty state when there are no upcoming appointments', async () => {
     (axios.get as any).mockResolvedValueOnce({
       data: {
