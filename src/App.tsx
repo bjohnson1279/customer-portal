@@ -1,5 +1,7 @@
-import { useEffect } from 'react';
-import { BrowserRouter, Routes, Route, useParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { BrowserRouter, Navigate, Outlet, Routes, Route, useLocation, useParams } from 'react-router-dom';
+import { getToken, SIGNED_OUT } from './auth';
+import SignIn, { rememberReturnTo } from './features/auth/SignIn';
 import Layout from './components/layout/Layout';
 import Dashboard from './features/account/Dashboard';
 import BookingForm from './features/booking/BookingForm';
@@ -16,6 +18,21 @@ import CustomerReportsAndProposals from './features/reports/CustomerReportsAndPr
 function SurveyRoute() {
   const { id = '' } = useParams();
   return <SurveyWidget surveyId={id} />;
+}
+
+function SignedInLayout() {
+  const { pathname } = useLocation();
+  const [, signedOut] = useState(0);
+  useEffect(() => {
+    const onSignedOut = () => signedOut(count => count + 1);
+    window.addEventListener(SIGNED_OUT, onSignedOut);
+    return () => window.removeEventListener(SIGNED_OUT, onSignedOut);
+  }, []);
+  if (!getToken()) {
+    if (pathname !== '/') rememberReturnTo(pathname);
+    return <Navigate to="/sign-in" replace />;
+  }
+  return <Layout><Outlet /></Layout>;
 }
 
 function InvoicesAndBillingPage() {
@@ -50,8 +67,9 @@ function App() {
 
   return (
     <BrowserRouter>
-      <Layout>
-        <Routes>
+      <Routes>
+        <Route path="/sign-in" element={<SignIn />} />
+        <Route element={<SignedInLayout />}>
           <Route path="/" element={<Dashboard />} />
           <Route path="/book" element={<BookingForm />} />
           <Route path="/callbacks" element={<CallbackWorkspace mode="customer" />} />
@@ -62,8 +80,8 @@ function App() {
           <Route path="/notifications" element={<NotificationSettings />} />
           <Route path="/surveys/:id" element={<SurveyRoute />} />
           <Route path="/agreements/:id/sign" element={<SignAgreement />} />
-        </Routes>
-      </Layout>
+        </Route>
+      </Routes>
     </BrowserRouter>
   )
 }

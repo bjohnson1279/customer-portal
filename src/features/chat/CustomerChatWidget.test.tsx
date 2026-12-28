@@ -44,4 +44,15 @@ describe('CustomerChatWidget', () => {
       );
     });
   });
+
+  it('disappears and stops asking once the API refuses chat', async () => {
+    (axios.get as any).mockRejectedValue({ response: { status: 403 } });
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <CustomerChatWidget />
+      </QueryClientProvider>
+    );
+    await waitFor(() => expect(screen.queryByTitle('Live Support Chat')).toBeNull());
+    expect(axios.get).toHaveBeenCalledTimes(1);
+  });
 });

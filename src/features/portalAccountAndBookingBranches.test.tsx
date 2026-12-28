@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { cleanup, render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
@@ -27,7 +27,7 @@ vi.mock('react-signature-canvas', async () => {
       React.useImperativeHandle(ref, () => ({
         isEmpty: () => mockSigState.empty,
         clear: mockSigState.clear,
-        getTrimmedCanvas: () => ({ toDataURL: mockSigState.toDataURL }),
+        getCanvas: () => ({ toDataURL: mockSigState.toDataURL }),
       }));
       return <canvas data-testid="sig-canvas" />;
     }),
@@ -154,7 +154,8 @@ describe('Customer Portal Account, BookingForm & SignAgreement Branches', () => 
       const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
       vi.mocked(axios.post)
         .mockResolvedValueOnce({ data: { ok: true } } as any)
-        .mockRejectedValueOnce(new Error('sign failed'));
+        .mockRejectedValueOnce(new Error('sign failed'))
+        .mockRejectedValueOnce({ response: { data: { error: 'This agreement is already signed' } } });
 
       renderWithProviders(
         <Routes>
@@ -178,14 +179,24 @@ describe('Customer Portal Account, BookingForm & SignAgreement Branches', () => 
       await waitFor(() => {
         expect(axios.post).toHaveBeenCalledWith(
           '/api/v1/agreements/ag-99/sign',
-          expect.objectContaining({ signatureImage: 'data:image/png;base64,AAA' })
+          expect.objectContaining({ signatureSvg: 'data:image/png;base64,AAA' })
         );
         expect(screen.getByText('Agreement signed successfully!')).toBeInTheDocument();
       });
 
-      // Failure path
+      cleanup();
+      renderWithProviders(
+        <Routes>
+          <Route path="/agreements/:id/sign" element={<SignAgreement />} />
+        </Routes>,
+        ['/agreements/ag-99/sign']
+      );
+
+      // Failure path, then the API's own reason
       fireEvent.click(screen.getByRole('button', { name: /Submit Signature/i }));
       expect(await screen.findByText('Failed to submit signature.')).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: /Submit Signature/i }));
+      expect(await screen.findByText('This agreement is already signed')).toBeInTheDocument();
 
       errSpy.mockRestore();
     });

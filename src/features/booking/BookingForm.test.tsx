@@ -55,4 +55,20 @@ describe('BookingForm', () => {
       );
     });
   });
+
+  it('says so when the booking is refused', async () => {
+    (axios.get as any).mockResolvedValueOnce({ data: { id: 'c1', properties: [{ id: 'prop-1', address: '456 Oak Ave' }] } });
+    (axios.post as any).mockRejectedValueOnce({ response: { status: 403 } });
+    render(
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter>
+          <BookingForm />
+        </MemoryRouter>
+      </QueryClientProvider>
+    );
+    await screen.findByText('456 Oak Ave');
+    fireEvent.change(document.querySelector('input[type="datetime-local"]')!, { target: { value: '2026-12-15T10:00' } });
+    fireEvent.click(screen.getByRole('button', { name: /Confirm Booking/i }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('contact us');
+  });
 });

@@ -1,6 +1,7 @@
 import { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Home, CalendarPlus, FileText, User, Calendar } from 'lucide-react';
+import { signOut } from '../../auth';
 import CustomerChatWidget from '../../features/chat/CustomerChatWidget';
 
 export default function Layout({ children }: { children: ReactNode }) {
@@ -24,6 +25,7 @@ export default function Layout({ children }: { children: ReactNode }) {
           <Link to="/settings" aria-label="Account settings" className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-700">
             <User size={18} />
           </Link>
+          <button onClick={signOut} className="text-sm font-medium text-gray-600 hover:text-blue-700">Sign out</button>
         </div>
       </header>
 

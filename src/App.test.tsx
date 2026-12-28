@@ -1,6 +1,10 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { act, render as renderBare, screen } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import App from './App';
+import { saveToken, signOut } from './auth';
+
+const render = (ui: React.ReactElement) => renderBare(<QueryClientProvider client={new QueryClient()}>{ui}</QueryClientProvider>);
 
 vi.mock('./components/layout/Layout', () => ({
   default: ({ children }: { children: React.ReactNode }) => <div data-testid="layout">{children}</div>,
@@ -36,6 +40,8 @@ describe('Customer Portal App', () => {
     vi.stubGlobal('EventSource', MockEventSource);
     vi.spyOn(window, 'alert').mockImplementation(() => {});
     window.history.pushState({}, '', '/');
+    localStorage.clear();
+    saveToken('session');
   });
 
   afterEach(() => {
@@ -65,5 +71,15 @@ describe('Customer Portal App', () => {
     window.history.pushState({}, '', '/surveys/s-99');
     render(<App />);
     expect(screen.getByText('Survey s-99')).toBeTruthy();
+  });
+
+  it('sends signed-out customers to sign in and remembers the page they asked for', () => {
+    window.history.pushState({}, '', '/invoices');
+    render(<App />);
+    act(() => signOut());
+    expect(window.location.pathname).toBe('/sign-in');
+    expect(screen.getByLabelText('Email')).toBeTruthy();
+    expect(screen.queryByText('Invoices & Payment Methods')).toBeNull();
+    expect(localStorage.getItem('portal_return_to')).toBe('/invoices');
   });
 });

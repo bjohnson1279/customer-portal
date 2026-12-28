@@ -13,25 +13,29 @@ export const SignAgreement: React.FC = () => {
     sigCanvas.current?.clear();
   };
 
+  const [submitting, setSubmitting] = useState(false);
+
   const submitSignature = async () => {
     if (!sigCanvas.current || sigCanvas.current.isEmpty()) {
       setStatus('Please provide a signature.');
       return;
     }
     
-    const dataURL = sigCanvas.current.getTrimmedCanvas().toDataURL('image/png');
+    // Not getTrimmedCanvas(): its trim-canvas dependency throws once bundled by Vite.
+    const dataURL = sigCanvas.current.getCanvas().toDataURL('image/png');
     
     try {
+      setSubmitting(true);
       setStatus('Submitting...');
       await axios.post(`/api/v1/agreements/${id}/sign`, {
-        signatureImage: dataURL,
-        timestamp: new Date().toISOString(),
+        signatureSvg: dataURL,
       });
       setStatus('Agreement signed successfully!');
       setTimeout(() => navigate('/'), 2000);
-    } catch (error) {
+    } catch (error: any) {
       console.error(error);
-      setStatus('Failed to submit signature.');
+      setSubmitting(false);
+      setStatus(error?.response?.data?.error || 'Failed to submit signature.');
     }
   };
 
@@ -58,7 +62,8 @@ export const SignAgreement: React.FC = () => {
         </button>
         <button
           onClick={submitSignature}
-          className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+          disabled={submitting}
+          className="disabled:opacity-70 px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
         >
           Submit Signature
         </button>
