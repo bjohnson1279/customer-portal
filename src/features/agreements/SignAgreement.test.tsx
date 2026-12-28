@@ -15,7 +15,7 @@ vi.mock('react-signature-canvas', () => ({
     useImperativeHandle(ref, () => ({
       clear: vi.fn(),
       isEmpty: () => mockEmpty,
-      getTrimmedCanvas: () => ({ toDataURL: () => 'data:image/png;base64,abc' }),
+      getCanvas: () => ({ toDataURL: () => 'data:image/png;base64,abc' }),
     }));
     return <canvas data-testid="sig-canvas" />;
   }),
@@ -47,7 +47,7 @@ describe('SignAgreement', () => {
     await waitFor(() => {
       expect(axios.post).toHaveBeenCalledWith(
         '/api/v1/agreements/agr-1/sign',
-        expect.objectContaining({ signatureImage: 'data:image/png;base64,abc' })
+        expect.objectContaining({ signatureSvg: 'data:image/png;base64,abc' })
       );
       expect(screen.getByText('Agreement signed successfully!')).toBeInTheDocument();
     });

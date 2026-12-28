@@ -1,11 +1,10 @@
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
+import { useAccount } from '../account/useAccount';
 
 const API_BASE = '/api/v1';
-const MOCK_CUSTOMER_ID = '33333333-3333-3333-3333-333333333331';
-const MOCK_TENANT_ID = '11111111-1111-1111-1111-111111111111';
 
 export default function BookingForm() {
   const navigate = useNavigate();
@@ -14,16 +13,12 @@ export default function BookingForm() {
   const [propertyId, setPropertyId] = useState('');
   const [description, setDescription] = useState('');
 
-  const { data: customer } = useQuery({
-    queryKey: ['customer', MOCK_CUSTOMER_ID],
-    queryFn: async () => (await axios.get(`${API_BASE}/customers/${MOCK_CUSTOMER_ID}`)).data
-  });
+  const { data: customer } = useAccount();
 
   const createJobMutation = useMutation({
     mutationFn: async () => {
       return axios.post(`${API_BASE}/jobs`, {
-        tenantId: MOCK_TENANT_ID,
-        customerId: MOCK_CUSTOMER_ID,
+        customerId: customer?.id,
         propertyId: propertyId || (customer?.properties[0]?.id),
         status: 'draft',
         scheduledStart: date ? new Date(date).toISOString() : null,
@@ -31,7 +26,7 @@ export default function BookingForm() {
       });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['customer', MOCK_CUSTOMER_ID] });
+      queryClient.invalidateQueries({ queryKey: ['account'] });
       navigate('/');
     }
   });
@@ -81,6 +76,12 @@ export default function BookingForm() {
             className="w-full border border-gray-300 rounded-lg p-2.5 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500" 
           />
         </div>
+
+        {createJobMutation.isError && (
+          <p role="alert" className="text-sm text-red-700 bg-red-50 border border-red-200 p-3 rounded-lg">
+            We could not book this online. Please contact us to schedule your visit.
+          </p>
+        )}
 
         <button 
           type="submit" 

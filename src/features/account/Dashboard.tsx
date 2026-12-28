@@ -1,22 +1,17 @@
-import { useQuery } from '@tanstack/react-query';
-import axios from 'axios';
+import { useAccount } from './useAccount';
 import { Link } from 'react-router-dom';
 import { Calendar, CheckCircle } from 'lucide-react';
 
-const API_BASE = '/api/v1';
-const MOCK_CUSTOMER_ID = '33333333-3333-3333-3333-333333333331';
-
 export default function Dashboard() {
-  const { data: customer, isLoading } = useQuery({
-    queryKey: ['customer', MOCK_CUSTOMER_ID],
-    queryFn: async () => (await axios.get(`${API_BASE}/customers/${MOCK_CUSTOMER_ID}`)).data
-  });
+  const { data: customer, isLoading } = useAccount();
 
   if (isLoading) return <div className="p-8 text-center text-gray-500">Loading your account...</div>;
   if (!customer) return <div className="p-8 text-center text-red-500">Customer not found.</div>;
 
   const upcomingJobs = customer.jobs.filter((j: any) => j.status === 'scheduled' || j.status === 'in_progress');
-  const pastJobs = customer.jobs.filter((j: any) => j.status === 'completed' || j.status === 'invoiced');
+  const pastJobs = customer.jobs
+    .filter((j: any) => j.status === 'completed' || j.status === 'invoiced')
+    .sort((a: any, b: any) => String(b.scheduledStart || '').localeCompare(String(a.scheduledStart || '')));
 
   return (
     <div className="space-y-6 pb-16 sm:pb-0">

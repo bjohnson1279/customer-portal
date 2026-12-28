@@ -6,6 +6,8 @@ import { MessageSquare, X, Send, Bot, Clock, CheckCircle } from 'lucide-react';
 const API_BASE = '/api/v1';
 const MOCK_CUSTOMER_ID = '33333333-3333-3333-3333-333333333331';
 
+const isRefused = (error: any) => error?.response?.status === 403;
+
 interface ChatMessage {
   id: string;
   senderType: 'CUSTOMER' | 'CSR' | 'SYSTEM';
@@ -32,13 +34,15 @@ export default function CustomerChatWidget() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // 1. Fetch conversations for this customer
-  const { data: conversations = [], isLoading: convLoading } = useQuery<ChatConversation[]>({
+  const { data: conversations = [], isLoading: convLoading, error: convError } = useQuery<ChatConversation[]>({
     queryKey: ['customer_chat_conversations', MOCK_CUSTOMER_ID],
     queryFn: async () => {
       const res = await axios.get(`${API_BASE}/comms/chat/conversations?customerId=${MOCK_CUSTOMER_ID}`);
       return res.data;
     },
-    refetchInterval: isOpen ? 3000 : 15000 // Poll every 3s when open
+    // A refusal is final: retrying it would use up the customer's API rate limit.
+    retry: (count, error) => !isRefused(error) && count < 3,
+    refetchInterval: query => isRefused(query.state.error) ? false : isOpen ? 3000 : 15000 // Poll every 3s when open
   });
 
   // Active conversation is the latest open or active conversation
@@ -113,6 +117,8 @@ export default function CustomerChatWidget() {
       });
     }
   };
+
+  if (isRefused(convError)) return null;
 
   return (
     <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end">
