@@ -13,7 +13,7 @@ export default function ServiceCalendar() {
   const [isLoading,setLoading]=useState(false);
   const [error,setError]=useState<string|null>(null);
   const [upcoming,setUpcoming]=useState<NextVisit|null>(null);
-  const active=useRef<AbortController>();
+  const active=useRef<AbortController | undefined>(undefined);
   useEffect(()=>()=>active.current?.abort(),[]);
   // "My Service Schedule" countdown: the next booked or projected visit in the next 62 days.
   useEffect(()=>{
