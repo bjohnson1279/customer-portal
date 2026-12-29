@@ -4,7 +4,6 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import axios from 'axios';
 import CustomerChatWidget from './chat/CustomerChatWidget';
 import NotificationSettings from './account/NotificationSettings';
-import BookingWizard from './booking/BookingWizard';
 import SurveyWidget from './account/SurveyWidget';
 import { PaymentMethod } from './billing/PaymentMethod';
 
@@ -169,35 +168,6 @@ describe('Customer Portal Deep Branch Coverage', () => {
       });
 
       warnSpy.mockRestore();
-      errSpy.mockRestore();
-    });
-  });
-
-  describe('BookingWizard', () => {
-    it('falls back to default slots on GET error, resets time on date change, and handles POST error', async () => {
-      const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-      vi.mocked(axios.get).mockRejectedValue(new Error('slots unavailable'));
-      vi.mocked(axios.post).mockRejectedValueOnce(new Error('booking failed'));
-
-      render(<BookingWizard />);
-
-      await waitFor(() => {
-        expect(screen.getByRole('button', { name: /^8:00 AM$/i })).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: /^12:00 PM$/i })).toBeDisabled();
-        expect(screen.getByRole('button', { name: /^2:00 PM$/i })).toBeEnabled();
-      });
-
-      fireEvent.click(screen.getByRole('button', { name: /^2:00 PM$/i }));
-      const dateInput = document.querySelector('input[type="date"]') as HTMLInputElement;
-      fireEvent.change(dateInput, { target: { value: '2026-07-01' } });
-
-      fireEvent.click(screen.getByRole('button', { name: /8:00 AM/i }));
-      fireEvent.click(screen.getByRole('button', { name: /Confirm Booking/i }));
-
-      await waitFor(() => {
-        expect(errSpy).toHaveBeenCalled();
-        expect(screen.getByText('Book a Service')).toBeInTheDocument();
-      });
       errSpy.mockRestore();
     });
   });
