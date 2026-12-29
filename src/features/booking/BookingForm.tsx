@@ -1,42 +1,12 @@
 import { useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
 import { Link } from 'react-router-dom';
 import { CheckCircle, Clock } from 'lucide-react';
 import { useAccount } from '../account/useAccount';
+import VisitTimePicker, { field, formatDay, formatWindow, label } from './VisitTimePicker';
 
 const API_BASE = '/api/v1';
-const BOOKING_DAYS_AHEAD = 90;
-const VISIT_HOURS = 2;
-
-interface Slot { time: string; available: boolean }
-
-const pad = (n: number) => String(n).padStart(2, '0');
-
-/** A date input value, `days` from today. */
-function dayFromToday(days: number) {
-  const d = new Date();
-  d.setDate(d.getDate() + days);
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-}
-
-function clock(hour: number, minute: string) {
-  return `${hour % 12 || 12}:${minute} ${hour < 12 ? 'AM' : 'PM'}`;
-}
-
-/** "08:00" as "8:00 AM to 10:00 AM". These are the office's local times, so no time zone conversion. */
-export function formatWindow(time: string) {
-  const [hour, minute] = time.split(':');
-  return `${clock(Number(hour), minute)} to ${clock(Number(hour) + VISIT_HOURS, minute)}`;
-}
-
-function formatDay(date: string) {
-  return new Date(`${date}T12:00:00`).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
-}
-
-const field = 'w-full border border-gray-300 rounded-lg p-2.5 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500';
-const label = 'block text-sm font-medium text-gray-700 mb-1';
-
 export default function BookingForm() {
   const queryClient = useQueryClient();
   const [chosenProperty, setChosenProperty] = useState('');
@@ -47,14 +17,6 @@ export default function BookingForm() {
   const { data: customer, isLoading, isError } = useAccount();
   const properties: any[] = customer?.properties ?? [];
   const propertyId = chosenProperty || properties[0]?.id || '';
-
-  const slots = useQuery<Slot[]>({
-    queryKey: ['booking-slots', date],
-    queryFn: async () => (await axios.get(`${API_BASE}/booking/slots`, { params: { date } })).data,
-    enabled: Boolean(date),
-    staleTime: 0,
-  });
-  const open = (slots.data ?? []).filter(slot => slot.available);
 
   const booking = useMutation({
     mutationFn: async () => (await axios.post(`${API_BASE}/booking`, { propertyId, date, time, notes })).data,
@@ -108,45 +70,12 @@ export default function BookingForm() {
           </select>
         </div>
 
-        <div>
-          <label htmlFor="booking-date" className={label}>Date</label>
-          <input
-            id="booking-date"
-            type="date"
-            value={date}
-            min={dayFromToday(1)}
-            max={dayFromToday(BOOKING_DAYS_AHEAD)}
-            onChange={e => { setDate(e.target.value); setTime(''); booking.reset(); }}
-            className={field}
-            required
-          />
-        </div>
-
-        {date && (
-          <fieldset>
-            <legend className={label}>Time</legend>
-            {slots.isPending && <p className="text-sm text-gray-500">Checking open times...</p>}
-            {slots.isError && <p role="alert" className="text-sm text-red-700">We could not load the open times. Please try another date or refresh the page.</p>}
-            {slots.isSuccess && open.length === 0 && (
-              <p className="text-sm text-gray-600">Nothing is open on {formatDay(date)}. Please try another day.</p>
-            )}
-            {open.length > 0 && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {open.map(slot => (
-                  <label
-                    key={slot.time}
-                    className={`py-3 px-4 rounded-lg text-sm font-medium border text-center cursor-pointer focus-within:ring-2 focus-within:ring-blue-500 ${
-                      time === slot.time ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-700 border-gray-300 hover:border-blue-400'
-                    }`}
-                  >
-                    <input type="radio" name="booking-time" value={slot.time} checked={time === slot.time} onChange={() => setTime(slot.time)} className="sr-only" />
-                    {formatWindow(slot.time)}
-                  </label>
-                ))}
-              </div>
-            )}
-          </fieldset>
-        )}
+        <VisitTimePicker
+          date={date}
+          time={time}
+          onDate={day => { setDate(day); setTime(''); booking.reset(); }}
+          onTime={setTime}
+        />
 
         <div>
           <label htmlFor="booking-notes" className={label}>What do you need help with? (Optional)</label>

@@ -5,6 +5,7 @@ import SignIn, { rememberReturnTo } from './features/auth/SignIn';
 import Layout from './components/layout/Layout';
 import Dashboard from './features/account/Dashboard';
 import BookingForm from './features/booking/BookingForm';
+import RescheduleVisit from './features/booking/RescheduleVisit';
 
 import ContactManagement from './features/account/ContactManagement';
 import NotificationSettings from './features/account/NotificationSettings';
@@ -72,6 +73,7 @@ function App() {
         <Route element={<SignedInLayout />}>
           <Route path="/" element={<Dashboard />} />
           <Route path="/book" element={<BookingForm />} />
+          <Route path="/visits/:id/reschedule" element={<RescheduleVisit />} />
           <Route path="/callbacks" element={<CallbackWorkspace mode="customer" />} />
           <Route path="/reports" element={<CustomerReportsAndProposals />} />
           <Route path="/calendar" element={<ServiceCalendar />} />

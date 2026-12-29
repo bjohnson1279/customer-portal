@@ -1,4 +1,5 @@
 import { useAccount } from './useAccount';
+import VisitActions from './VisitActions';
 import { Link } from 'react-router-dom';
 import { Calendar, CheckCircle } from 'lucide-react';
 
@@ -60,6 +61,7 @@ export default function Dashboard() {
                   {job.scheduledStart ? new Date(job.scheduledStart).toLocaleString() : 'Date TBD'}
                 </p>
                 <p className="text-gray-500 text-sm mt-1">{customer.properties.find((p:any) => p.id === job.propertyId)?.address}</p>
+                <VisitActions job={job} />
               </div>
             ))}
           </div>

@@ -3,7 +3,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import axios from 'axios';
-import BookingForm, { formatWindow } from './BookingForm';
+import BookingForm from './BookingForm';
+import { formatWindow } from './VisitTimePicker';
 
 vi.mock('axios');
 
@@ -114,5 +115,6 @@ describe('BookingForm', () => {
   it('labels windows around noon', () => {
     expect(formatWindow('10:00')).toBe('10:00 AM to 12:00 PM');
     expect(formatWindow('14:00')).toBe('2:00 PM to 4:00 PM');
+    expect(formatWindow('08:00', 270)).toBe('8:00 AM to 12:30 PM');
   });
 });
